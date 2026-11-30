@@ -15,7 +15,7 @@ import { GameBoard } from './components/GameBoard';
 import { GuideModal } from './components/GuideModal';
 
 const STORAGE_KEY = 'basqariw_robot_completed_v1';
-const SANDBOX_START: RobotPose = { x: 5, y: 5, angle: 0 };
+const SANDBOX_START: RobotPose = { x: 10, y: 10, angle: 0 };
 
 function loadCompletedLevels(): number[] {
   try {
@@ -40,7 +40,7 @@ export default function App() {
   // Store code per level + sandbox so switching tabs keeps user's draft
   const [codeByTarget, setCodeByTarget] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {
-      sandbox: 'REPEAT 4 [\n  FD 3\n  RT 90\n]',
+      sandbox: 'REPEAT 4 [\n  FD 8\n  RT 90\n]',
     };
     for (const lvl of LEVELS) {
       initial[`level-${lvl.id}`] = lvl.starterCode;
@@ -191,8 +191,14 @@ export default function App() {
         const nextX = Math.round((curX + dirX * subStepSize) * 1000) / 1000;
         const nextY = Math.round((curY + dirY * subStepSize) * 1000) / 1000;
 
-        // Boundary check [0..10]
-        if (nextX < -0.01 || nextX > 10.01 || nextY < -0.01 || nextY > 10.01) {
+        // Boundary check: [0..20] in sandbox, [0..10] in levels
+        const maxCoord = mode === 'sandbox' ? 20 : 10;
+        if (
+          nextX < -0.01 ||
+          nextX > maxCoord + 0.01 ||
+          nextY < -0.01 ||
+          nextY > maxCoord + 0.01
+        ) {
           const validSegment =
             curX !== pose.x || curY !== pose.y
               ? {
@@ -208,7 +214,7 @@ export default function App() {
             nextCollected: updatedCollected,
             nextPenDown: isPenDown,
             clearPath: false,
-            error: `${step.lineNumber}-qatar: Robot maydan shegarasınan (0..10) shıǵıp ketti!`,
+            error: `${step.lineNumber}-qatar: Robot maydan shegarasınan (0..${maxCoord}) shıǵıp ketti!`,
           };
         }
 
@@ -510,7 +516,7 @@ export default function App() {
     LEVELS.findIndex((l) => l.id === currentLevel.id) < LEVELS.length - 1;
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-sky-50/40 to-indigo-50/50 text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#070B14] bg-[radial-gradient(ellipse_at_top,#131D38_0%,#070B14_60%)] text-slate-100">
       <TopBar
         mode={mode}
         onModeChange={handleModeChange}

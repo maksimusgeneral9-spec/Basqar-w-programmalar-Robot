@@ -1242,18 +1242,22 @@ export const LEVELS: LevelConfig[] = [
 export const SANDBOX_PRESETS: { name: string; code: string }[] = [
   {
     name: 'Kvadrat',
-    code: 'REPEAT 4 [\n  FD 4\n  RT 90\n]',
+    code: 'REPEAT 4 [\n  FD 8\n  RT 90\n]',
   },
   {
     name: 'Baspaldaq',
-    code: 'REPEAT 3 [\n  FD 2\n  RT 90\n  FD 2\n  LT 90\n]',
+    code: 'BK 6\nLT 90\nFD 6\nRT 90\nREPEAT 4 [\n  FD 3\n  RT 90\n  FD 3\n  LT 90\n]',
   },
   {
     name: 'Úshmúyeshlik',
-    code: 'RT 30\nREPEAT 3 [\n  FD 5\n  RT 120\n]',
+    code: 'RT 30\nREPEAT 3 [\n  FD 8\n  RT 120\n]',
+  },
+  {
+    name: 'Spirál',
+    code: 'FD 2\nRT 90\nFD 2\nRT 90\nFD 4\nRT 90\nFD 4\nRT 90\nFD 6\nRT 90\nFD 6\nRT 90\nFD 8\nRT 90\nFD 8',
   },
   {
     name: 'Juldız',
-    code: 'REPEAT 4 [\n  FD 3\n  BK 3\n  RT 90\n]',
+    code: 'REPEAT 8 [\n  FD 7\n  BK 7\n  RT 45\n]',
   },
 ];

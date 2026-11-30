@@ -28,47 +28,39 @@ interface GameBoardProps {
   penDown: boolean;
 }
 
-const GRID_MAX = 10;
-const CELL_SIZE = 44;
-const PADDING = 42;
-const SVG_SIZE = PADDING * 2 + GRID_MAX * CELL_SIZE;
-
-function toSvgX(x: number): number {
-  return PADDING + x * CELL_SIZE;
-}
-
-function toSvgY(y: number): number {
-  return PADDING + (GRID_MAX - y) * CELL_SIZE;
-}
-
 const CHAPTER_STYLES: Record<
   ChapterInfo['accent'],
   { activeTab: string; badgeText: string; activeLevel: string }
 > = {
   sky: {
-    activeTab: 'bg-sky-600 text-white border-sky-600 shadow-xs',
-    badgeText: 'text-sky-700',
-    activeLevel: 'bg-sky-600 border-sky-600 text-white shadow-xs',
+    activeTab: 'bg-sky-500/20 text-sky-200 border-sky-400/60',
+    badgeText: 'text-cyan-400',
+    activeLevel:
+      'bg-gradient-to-br from-cyan-400 to-sky-500 border-cyan-300 text-slate-950 shadow-[0_0_12px_rgba(56,189,248,0.35)]',
   },
   emerald: {
-    activeTab: 'bg-emerald-600 text-white border-emerald-600 shadow-xs',
-    badgeText: 'text-emerald-700',
-    activeLevel: 'bg-emerald-600 border-emerald-600 text-white shadow-xs',
+    activeTab: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/60',
+    badgeText: 'text-emerald-400',
+    activeLevel:
+      'bg-gradient-to-br from-emerald-400 to-teal-500 border-emerald-300 text-slate-950 shadow-[0_0_12px_rgba(52,211,153,0.35)]',
   },
   indigo: {
-    activeTab: 'bg-indigo-600 text-white border-indigo-600 shadow-xs',
-    badgeText: 'text-indigo-700',
-    activeLevel: 'bg-indigo-600 border-indigo-600 text-white shadow-xs',
+    activeTab: 'bg-indigo-500/20 text-indigo-200 border-indigo-400/60',
+    badgeText: 'text-indigo-400',
+    activeLevel:
+      'bg-gradient-to-br from-indigo-400 to-violet-500 border-indigo-300 text-slate-950 shadow-[0_0_12px_rgba(129,140,248,0.35)]',
   },
   amber: {
-    activeTab: 'bg-amber-500 text-white border-amber-500 shadow-xs',
-    badgeText: 'text-amber-700',
-    activeLevel: 'bg-amber-500 border-amber-500 text-white shadow-xs',
+    activeTab: 'bg-amber-500/20 text-amber-200 border-amber-400/60',
+    badgeText: 'text-amber-400',
+    activeLevel:
+      'bg-gradient-to-br from-amber-400 to-orange-500 border-amber-300 text-slate-950 shadow-[0_0_12px_rgba(251,191,36,0.35)]',
   },
   rose: {
-    activeTab: 'bg-rose-600 text-white border-rose-600 shadow-xs',
-    badgeText: 'text-rose-700',
-    activeLevel: 'bg-rose-600 border-rose-600 text-white shadow-xs',
+    activeTab: 'bg-rose-500/20 text-rose-200 border-rose-400/60',
+    badgeText: 'text-rose-400',
+    activeLevel:
+      'bg-gradient-to-br from-rose-400 to-pink-500 border-rose-300 text-slate-950 shadow-[0_0_12px_rgba(251,113,133,0.35)]',
   },
 };
 
@@ -92,10 +84,19 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     currentLevel.chapterId
   );
 
-  // Sync viewed chapter when advancing/selecting a level
   useEffect(() => {
     setSelectedChapterId(currentLevel.chapterId);
   }, [currentLevel.chapterId]);
+
+  // Sandbox uses 0..20 grid with smaller unit scale and larger canvas; Levels use 0..10
+  const gridMax = isSandbox ? 20 : 10;
+  const cellSize = isSandbox ? 24 : 44;
+  const padding = isSandbox ? 38 : 42;
+  const svgSize = padding * 2 + gridMax * cellSize;
+  const robotScale = isSandbox ? 0.66 : 1;
+
+  const toSvgX = (x: number) => padding + x * cellSize;
+  const toSvgY = (y: number) => padding + (gridMax - y) * cellSize;
 
   const activeChapter =
     CHAPTERS.find((c) => c.id === selectedChapterId) ?? CHAPTERS[0];
@@ -120,21 +121,21 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   return (
     <section
       aria-label="Oyın maydanı"
-      className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_8px_30px_rgb(15,23,42,0.05)] flex flex-col overflow-hidden"
+      className="bg-[#0E1525] border border-slate-800/90 rounded-2xl shadow-[0_16px_48px_rgba(2,6,23,0.55)] flex flex-col overflow-hidden"
     >
       {/* Top Stage Header */}
-      <div className="px-5 py-4 border-b border-slate-200/80 space-y-3 bg-gradient-to-b from-slate-50/70 to-white">
+      <div className="px-5 py-4 border-b border-slate-800 space-y-3 bg-gradient-to-r from-[#11192E] via-[#0E1525] to-[#141A33]">
         {!isSandbox ? (
           <>
-            {/* Overall Progress Bar across 50 levels */}
+            {/* Overall Progress Bar */}
             <div className="flex items-center justify-between gap-4">
-              <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div className="flex-1 h-2 bg-slate-800/90 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-sky-500 via-indigo-500 to-emerald-500 transition-all duration-300"
+                  className="h-full bg-gradient-to-r from-cyan-400 via-indigo-400 to-emerald-400 transition-all duration-300"
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
-              <div className="text-xs font-semibold text-slate-600 tabular-nums whitespace-nowrap shrink-0">
+              <div className="text-xs font-semibold text-slate-300 tabular-nums whitespace-nowrap shrink-0">
                 Progress: {completedLevelIds.length} / {levels.length}
               </div>
             </div>
@@ -162,7 +163,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                     className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                       isChapActive
                         ? style.activeTab
-                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                        : 'bg-[#090E1B] border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
                     }`}
                   >
                     <span>
@@ -170,7 +171,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                     </span>
                     <span
                       className={`ml-1.5 font-mono tabular-nums ${
-                        isChapActive ? 'opacity-90' : 'text-slate-400'
+                        isChapActive ? 'opacity-90' : 'text-slate-500'
                       }`}
                     >
                       ({chapDone}/10)
@@ -200,14 +201,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                       isActive
                         ? viewedChapterStyle.activeLevel
                         : isDone
-                          ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
-                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                          ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300 hover:bg-emerald-500/25'
+                          : 'bg-[#090E1B] border-slate-800 text-slate-300 hover:bg-slate-800/80'
                     }`}
                   >
                     <span>{lvl.id}</span>
                     {isDone && (
                       <Check
-                        className={`w-3 h-3 ${isActive ? 'text-white' : 'text-emerald-600'}`}
+                        className={`w-3 h-3 ${isActive ? 'text-slate-950' : 'text-emerald-400'}`}
                         aria-hidden="true"
                       />
                     )}
@@ -223,10 +224,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               >
                 {currentLevel.id}-tapsırma · {currentLevel.subtitle}
               </div>
-              <h1 className="font-display text-lg font-bold text-slate-900 text-balance mt-0.5">
+              <h1 className="font-display text-lg font-bold text-white text-balance mt-0.5">
                 {currentLevel.title}
               </h1>
-              <p className="text-sm text-slate-600 mt-0.5">
+              <p className="text-sm text-slate-300 mt-0.5">
                 {currentLevel.objective}
               </p>
             </div>
@@ -234,21 +235,21 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         ) : (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h1 className="font-display text-lg font-bold text-slate-900">
-                Erkin oyın maydanı
+              <h1 className="font-display text-lg font-bold text-white">
+                Erkin oyın maydanı (0–20)
               </h1>
-              <p className="text-sm text-slate-600 mt-0.5">
-                Qálegen buyrıqlardı sınap kóriń hám geometriyalıq figuralar sızıń.
+              <p className="text-sm text-slate-300 mt-0.5">
+                Keńeytilgen 20×20 koordinata torında qálegen geometriyalıq figuralar sızıń.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs text-slate-500 mr-1">Úlgiler:</span>
+              <span className="text-xs text-slate-400 mr-1">Úlgiler:</span>
               {SANDBOX_PRESETS.map((preset) => (
                 <button
                   key={preset.name}
                   type="button"
                   onClick={() => onLoadSandboxPreset(preset.code)}
-                  className="px-2.5 py-1.5 text-xs font-semibold bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="px-2.5 py-1.5 text-xs font-semibold bg-cyan-500/10 border border-cyan-500/30 hover:bg-cyan-500/20 text-cyan-200 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {preset.name}
                 </button>
@@ -258,39 +259,46 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         )}
 
         {/* Unboxed Tabular Live Telemetry Strip */}
-        <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 tabular-nums">
+        <div className="pt-2 border-t border-slate-800/80 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 tabular-nums">
           <span>
             Orını:{' '}
-            <strong className="font-mono text-slate-900">
+            <strong className="font-mono text-cyan-300">
               ({Math.round(robotPose.x * 10) / 10},{' '}
               {Math.round(robotPose.y * 10) / 10})
             </strong>
           </span>
-          <span aria-hidden="true" className="text-slate-300">
+          <span aria-hidden="true" className="text-slate-700">
             ·
           </span>
           <span>
             Baǵıtı:{' '}
-            <strong className="font-mono text-slate-900">
+            <strong className="font-mono text-slate-100">
               {getHeadingLabel(robotPose.angle)}
             </strong>
           </span>
-          <span aria-hidden="true" className="text-slate-300">
+          <span aria-hidden="true" className="text-slate-700">
             ·
           </span>
           <span>
             Buyrıqlar:{' '}
-            <strong className="font-mono text-slate-900">{commandCount}</strong>
+            <strong className="font-mono text-slate-100">{commandCount}</strong>
             {!isSandbox && ` / Optimal: ${currentLevel.optimalSteps}`}
           </span>
           {isSandbox && (
             <>
-              <span aria-hidden="true" className="text-slate-300">
+              <span aria-hidden="true" className="text-slate-700">
+                ·
+              </span>
+              <span>
+                Maydan:{' '}
+                <strong className="font-mono text-indigo-300">0–20</strong>
+              </span>
+              <span aria-hidden="true" className="text-slate-700">
                 ·
               </span>
               <span>
                 Qálem:{' '}
-                <strong className="font-mono text-slate-900">
+                <strong className="font-mono text-slate-100">
                   {penDown ? 'Túsirilgen (PD)' : 'Kóterilgen (PU)'}
                 </strong>
               </span>
@@ -300,25 +308,29 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       </div>
 
       {/* Main SVG Coordinate Grid Stage */}
-      <div className="flex-1 p-4 sm:p-6 bg-gradient-to-br from-sky-50/70 via-slate-50/40 to-indigo-50/70 flex flex-col items-center justify-center">
-        <div className="w-full max-w-[530px] bg-white border border-indigo-100 rounded-2xl p-2.5 shadow-sm">
+      <div className="flex-1 p-4 sm:p-5 bg-[radial-gradient(circle_at_top,#131D38_0%,#080D1B_75%)] flex flex-col items-center justify-center">
+        <div
+          className={`w-full bg-[#090F1E] border border-slate-800 rounded-2xl p-2.5 shadow-[inset_0_0_40px_rgba(56,189,248,0.04)] ${
+            isSandbox ? 'max-w-[660px]' : 'max-w-[540px]'
+          }`}
+        >
           <svg
-            viewBox={`0 0 ${SVG_SIZE} ${SVG_SIZE}`}
+            viewBox={`0 0 ${svgSize} ${svgSize}`}
             className="w-full h-auto block select-none"
             role="img"
             aria-label="Robot háreketleniw koordinata maydanı"
           >
             <defs>
-              <linearGradient id="board-bg" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#FFFFFF" />
-                <stop offset="100%" stopColor="#F8FAFF" />
+              <linearGradient id="board-bg-ai" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#080E1C" />
+                <stop offset="100%" stopColor="#0C1428" />
               </linearGradient>
-              <linearGradient id="robot-body" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#FFFFFF" />
-                <stop offset="100%" stopColor="#E0F2FE" />
+              <linearGradient id="robot-chassis" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#E0F2FE" />
+                <stop offset="100%" stopColor="#38BDF8" />
               </linearGradient>
               <marker
-                id="path-arrow"
+                id="path-arrow-ai"
                 viewBox="0 0 10 10"
                 refX="7"
                 refY="5"
@@ -326,10 +338,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 markerHeight="5.5"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#EF4444" />
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#F43F5E" />
               </marker>
               <marker
-                id="path-arrow-back"
+                id="path-arrow-back-ai"
                 viewBox="0 0 10 10"
                 refX="7"
                 refY="5"
@@ -337,57 +349,69 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 markerHeight="5"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#F97316" />
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#FB923C" />
               </marker>
             </defs>
 
             {/* Grid Background */}
             <rect
-              x={PADDING}
-              y={PADDING}
-              width={GRID_MAX * CELL_SIZE}
-              height={GRID_MAX * CELL_SIZE}
-              fill="url(#board-bg)"
+              x={padding}
+              y={padding}
+              width={gridMax * cellSize}
+              height={gridMax * cellSize}
+              fill="url(#board-bg-ai)"
               rx={4}
             />
 
             {/* Grid Lines & Axis Labels */}
-            {Array.from({ length: GRID_MAX + 1 }, (_, i) => {
+            {Array.from({ length: gridMax + 1 }, (_, i) => {
               const posX = toSvgX(i);
               const posY = toSvgY(i);
-              const isEdge = i === 0 || i === GRID_MAX;
-              const isMid = i === 5;
+              const isEdge = i === 0 || i === gridMax;
+              const isMajor = isSandbox ? i % 5 === 0 : i === 5;
               return (
                 <g key={i}>
                   <line
                     x1={posX}
-                    y1={PADDING}
+                    y1={padding}
                     x2={posX}
-                    y2={PADDING + GRID_MAX * CELL_SIZE}
-                    stroke={isEdge ? '#64748B' : isMid ? '#94A3B8' : '#E2E8F0'}
-                    strokeWidth={isEdge ? 1.75 : isMid ? 1.2 : 1}
+                    y2={padding + gridMax * cellSize}
+                    stroke={
+                      isEdge ? '#475569' : isMajor ? '#334155' : '#1A243D'
+                    }
+                    strokeWidth={isEdge ? 1.6 : isMajor ? 1.15 : 0.85}
                   />
                   <line
-                    x1={PADDING}
+                    x1={padding}
                     y1={posY}
-                    x2={PADDING + GRID_MAX * CELL_SIZE}
+                    x2={padding + gridMax * cellSize}
                     y2={posY}
-                    stroke={isEdge ? '#64748B' : isMid ? '#94A3B8' : '#E2E8F0'}
-                    strokeWidth={isEdge ? 1.75 : isMid ? 1.2 : 1}
+                    stroke={
+                      isEdge ? '#475569' : isMajor ? '#334155' : '#1A243D'
+                    }
+                    strokeWidth={isEdge ? 1.6 : isMajor ? 1.15 : 0.85}
                   />
                   <text
                     x={posX}
-                    y={PADDING + GRID_MAX * CELL_SIZE + 20}
+                    y={padding + gridMax * cellSize + (isSandbox ? 16 : 20)}
                     textAnchor="middle"
-                    className="fill-indigo-500/80 text-[11px] font-mono font-semibold tabular-nums"
+                    className={`${
+                      isMajor || isEdge ? 'fill-cyan-300/90' : 'fill-slate-500'
+                    } ${
+                      isSandbox ? 'text-[9.5px]' : 'text-[11px]'
+                    } font-mono font-semibold tabular-nums`}
                   >
                     {i}
                   </text>
                   <text
-                    x={PADDING - 14}
-                    y={posY + 4}
+                    x={padding - (isSandbox ? 10 : 14)}
+                    y={posY + 3.5}
                     textAnchor="end"
-                    className="fill-indigo-500/80 text-[11px] font-mono font-semibold tabular-nums"
+                    className={`${
+                      isMajor || isEdge ? 'fill-cyan-300/90' : 'fill-slate-500'
+                    } ${
+                      isSandbox ? 'text-[9.5px]' : 'text-[11px]'
+                    } font-mono font-semibold tabular-nums`}
                   >
                     {i}
                   </text>
@@ -397,34 +421,34 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
             {/* Axis Titles */}
             <text
-              x={PADDING + (GRID_MAX * CELL_SIZE) / 2}
-              y={SVG_SIZE - 5}
+              x={padding + (gridMax * cellSize) / 2}
+              y={svgSize - 5}
               textAnchor="middle"
-              className="fill-slate-400 text-[10px] font-mono font-medium"
+              className="fill-slate-500 text-[10px] font-mono font-medium"
             >
               X oqı
             </text>
             <text
-              x={12}
-              y={PADDING + (GRID_MAX * CELL_SIZE) / 2}
+              x={11}
+              y={padding + (gridMax * cellSize) / 2}
               textAnchor="middle"
-              transform={`rotate(-90, 12, ${PADDING + (GRID_MAX * CELL_SIZE) / 2})`}
-              className="fill-slate-400 text-[10px] font-mono font-medium"
+              transform={`rotate(-90, 11, ${padding + (gridMax * cellSize) / 2})`}
+              className="fill-slate-500 text-[10px] font-mono font-medium"
             >
               Y oqı
             </text>
 
             {/* Start Point Marker */}
             <circle
-              cx={toSvgX(isSandbox ? 5 : currentLevel.start.x)}
-              cy={toSvgY(isSandbox ? 5 : currentLevel.start.y)}
-              r={6}
-              fill="#E0F2FE"
-              stroke="#0284C7"
+              cx={toSvgX(isSandbox ? 10 : currentLevel.start.x)}
+              cy={toSvgY(isSandbox ? 10 : currentLevel.start.y)}
+              r={isSandbox ? 4.5 : 6}
+              fill="#0E172A"
+              stroke="#38BDF8"
               strokeWidth={1.5}
             />
 
-            {/* Obstacles (Modern Beveled Barrier Tiles) */}
+            {/* Obstacles (Modern AI Cyber-Barrier Tiles) */}
             {!isSandbox &&
               currentLevel.obstacles.map((obs, idx) => {
                 const cx = toSvgX(obs.x);
@@ -442,8 +466,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                       height={30}
                       rx={8}
                       fill="#1E293B"
-                      stroke="#334155"
-                      strokeWidth={1.5}
+                      stroke="#475569"
+                      strokeWidth={1.2}
                     />
                     <rect
                       x={-11}
@@ -463,7 +487,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 );
               })}
 
-            {/* Checkpoints (Glowing Golden Stars) */}
+            {/* Checkpoints (Luminous Stars) */}
             {!isSandbox &&
               currentLevel.checkpoints.map((cp, idx) => {
                 const cx = toSvgX(cp.x);
@@ -477,13 +501,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                   >
                     <circle
                       r={15}
-                      fill={collected ? '#D1FAE5' : '#FEF3C7'}
-                      stroke={collected ? '#10B981' : '#F59E0B'}
+                      fill={collected ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.18)'}
+                      stroke={collected ? '#34D399' : '#FBBF24'}
                       strokeWidth={1.75}
                     />
                     <polygon
                       points="0,-9 2.6,-3 9,-2.4 4.2,1.9 5.6,8.2 0,4.8 -5.6,8.2 -4.2,1.9 -9,-2.4 -2.6,-3"
-                      fill={collected ? '#10B981' : '#F59E0B'}
+                      fill={collected ? '#34D399' : '#FBBF24'}
                     />
                   </g>
                 );
@@ -497,9 +521,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               >
                 <circle
                   r={18}
-                  fill={status === 'won' ? '#A7F3D0' : '#ECFDF5'}
-                  stroke={status === 'won' ? '#059669' : '#10B981'}
-                  strokeWidth={2.2}
+                  fill={
+                    status === 'won'
+                      ? 'rgba(16,185,129,0.28)'
+                      : 'rgba(16,185,129,0.14)'
+                  }
+                  stroke="#34D399"
+                  strokeWidth={2}
                   strokeDasharray={status === 'won' ? 'none' : '4 3'}
                 />
                 <line
@@ -507,15 +535,15 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                   y1={9}
                   x2={-5}
                   y2={-9}
-                  stroke="#065F46"
+                  stroke="#A7F3D0"
                   strokeWidth={2.2}
                   strokeLinecap="round"
                 />
-                <polygon points="-4,-9 10,-4 -4,1.5" fill="#10B981" />
+                <polygon points="-4,-9 10,-4 -4,1.5" fill="#34D399" />
               </g>
             )}
 
-            {/* Robot Path Segments (Vivid Red / Orange Trail) */}
+            {/* Robot Path Segments */}
             {pathSegments.map((seg, idx) => {
               if (!seg.penDown) return null;
               const x1 = toSvgX(seg.from.x);
@@ -530,62 +558,62 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                   y1={y1}
                   x2={x2}
                   y2={y2}
-                  stroke={seg.isBackward ? '#F97316' : '#EF4444'}
-                  strokeWidth={3.2}
+                  stroke={seg.isBackward ? '#FB923C' : '#F43F5E'}
+                  strokeWidth={isSandbox ? 2.3 : 3.2}
                   strokeLinecap="round"
-                  strokeDasharray={seg.isBackward ? '6 4' : undefined}
+                  strokeDasharray={seg.isBackward ? '5 4' : undefined}
                   markerEnd={
                     isLast
                       ? seg.isBackward
-                        ? 'url(#path-arrow-back)'
-                        : 'url(#path-arrow)'
+                        ? 'url(#path-arrow-back-ai)'
+                        : 'url(#path-arrow-ai)'
                       : undefined
                   }
                 />
               );
             })}
 
-            {/* Modern Stylized Triangle Robot */}
+            {/* Autonomous AI Triangle Robot */}
             <g
               style={{
-                transform: `translate(${robotSvgX}px, ${robotSvgY}px) rotate(${robotPose.angle}deg)`,
+                transform: `translate(${robotSvgX}px, ${robotSvgY}px) rotate(${robotPose.angle}deg) scale(${robotScale})`,
                 transition: `transform ${transitionMs}ms cubic-bezier(0.16, 1, 0.3, 1)`,
               }}
             >
-              {/* Direction Ray */}
+              {/* Laser Direction Ray */}
               <line
                 x1={0}
                 y1={-17}
                 x2={0}
-                y2={-32}
-                stroke="#0284C7"
+                y2={-34}
+                stroke="#38BDF8"
                 strokeWidth={1.75}
                 strokeDasharray="3 3"
-                opacity={0.7}
+                opacity={0.75}
               />
               {/* Thruster Glow */}
               <polygon
-                points="-6,13 6,13 0,18"
+                points="-6,13 6,13 0,19"
                 fill="#38BDF8"
-                opacity={status === 'running' ? 0.9 : 0.35}
+                opacity={status === 'running' ? 0.95 : 0.45}
               />
-              {/* Triangle Robot Chassis */}
+              {/* Robot Body */}
               <polygon
                 points="0,-18 14,13 -14,13"
-                fill="url(#robot-body)"
-                stroke={status === 'error' ? '#E11D48' : '#0F172A'}
-                strokeWidth={2.5}
+                fill="url(#robot-chassis)"
+                stroke={status === 'error' ? '#FB7185' : '#FFFFFF'}
+                strokeWidth={2}
                 strokeLinejoin="round"
               />
-              {/* Visor / Sensor Core */}
+              {/* AI Sensor Core */}
               <polygon
                 points="0,-10 5,4 -5,4"
                 fill={
                   status === 'won'
                     ? '#10B981'
                     : status === 'error'
-                      ? '#F43F5E'
-                      : '#0284C7'
+                      ? '#E11D48'
+                      : '#0F172A'
                 }
               />
             </g>
@@ -593,31 +621,31 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         </div>
 
         {/* Compact Legend Below Grid */}
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs text-slate-600">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs text-slate-400">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-3 inline-block border-2 border-slate-900 bg-sky-100 rotate-45" />
+            <span className="w-3 h-3 inline-block border border-white bg-sky-400 rotate-45" />
             <span>Robot</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-4 h-1 rounded bg-red-500 inline-block" />
+            <span className="w-4 h-1 rounded bg-rose-500 inline-block" />
             <span>Aldınǵa jol (FD)</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-4 h-0.5 border-t-2 border-dashed border-orange-500 inline-block" />
+            <span className="w-4 h-0.5 border-t-2 border-dashed border-orange-400 inline-block" />
             <span>Artqa jol (BK)</span>
           </span>
           {!isSandbox && (
             <>
               <span className="inline-flex items-center gap-1.5">
-                <Flag className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+                <Flag className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
                 <span>Maqset</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" aria-hidden="true" />
+                <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" aria-hidden="true" />
                 <span>Juldızsha</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Ban className="w-3.5 h-3.5 text-rose-500" aria-hidden="true" />
+                <Ban className="w-3.5 h-3.5 text-rose-400" aria-hidden="true" />
                 <span>Tosıq</span>
               </span>
             </>
