@@ -17,6 +17,36 @@ import { GuideModal } from './components/GuideModal';
 const STORAGE_KEY = 'basqariw_robot_completed_v1';
 const SANDBOX_START: RobotPose = { x: 10, y: 10, angle: 0 };
 
+function expandWalkingSteps(rawSteps: ExecutionStep[]): ExecutionStep[] {
+  const expanded: ExecutionStep[] = [];
+  for (const step of rawSteps) {
+    if (step.type !== 'move' || Math.abs(step.amount) <= 1) {
+      expanded.push({ ...step, id: expanded.length + 1 });
+      continue;
+    }
+    const sign = step.amount >= 0 ? 1 : -1;
+    const absTotal = Math.abs(step.amount);
+    const fullUnits = Math.floor(absTotal);
+    const remainder = Math.round((absTotal - fullUnits) * 1000) / 1000;
+
+    for (let u = 0; u < fullUnits; u++) {
+      expanded.push({
+        ...step,
+        id: expanded.length + 1,
+        amount: sign * 1,
+      });
+    }
+    if (remainder > 0.001) {
+      expanded.push({
+        ...step,
+        id: expanded.length + 1,
+        amount: sign * remainder,
+      });
+    }
+  }
+  return expanded;
+}
+
 function loadCompletedLevels(): number[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -66,6 +96,7 @@ export default function App() {
 
   const [steps, setSteps] = useState<ExecutionStep[]>([]);
   const [stepIndex, setStepIndex] = useState<number>(0);
+  const [walkPhase, setWalkPhase] = useState<number>(0);
   const [commandCount, setCommandCount] = useState<number>(0);
   const [status, setStatus] = useState<ExecutionStatus>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -85,6 +116,7 @@ export default function App() {
       setPenDown(true);
       setSteps([]);
       setStepIndex(0);
+      setWalkPhase(0);
       setStatus('idle');
       setErrorMessage(null);
       setErrorLine(null);
@@ -324,17 +356,29 @@ export default function App() {
   useEffect(() => {
     if (status !== 'running') return;
 
-    const delay = speed === 'slow' ? 620 : speed === 'normal' ? 340 : 140;
+    const currentStep = steps[stepIndex];
+    const isTurn = currentStep?.type === 'turn';
+    const delay =
+      speed === 'slow'
+        ? isTurn
+          ? 460
+          : 360
+        : speed === 'normal'
+          ? isTurn
+            ? 240
+            : 195
+          : isTurn
+            ? 110
+            : 85;
 
     if (stepIndex >= steps.length) {
       const finishTimer = window.setTimeout(() => {
         evaluateCompletion(robotPose, collectedCheckpoints);
-      }, delay * 0.75);
+      }, delay * 0.8);
       return () => window.clearTimeout(finishTimer);
     }
 
     const timer = window.setTimeout(() => {
-      const currentStep = steps[stepIndex];
       setActiveLine(currentStep.lineNumber);
 
       const outcome = executeSingleStep(
@@ -345,6 +389,9 @@ export default function App() {
       );
 
       setRobotPose(outcome.nextPose);
+      if (currentStep.type === 'move') {
+        setWalkPhase((p) => p + 1);
+      }
       if (outcome.clearPath) {
         setPathSegments([]);
       } else if (outcome.newSegment) {
@@ -391,8 +438,9 @@ export default function App() {
       return;
     }
 
+    const walkingSteps = expandWalkingSteps(parsed.steps);
     resetBoardToStart(startPose);
-    setSteps(parsed.steps);
+    setSteps(walkingSteps);
     setCommandCount(parsed.commandCount);
     setStepIndex(0);
     setStatus('running');
@@ -422,17 +470,19 @@ export default function App() {
         setErrorLine(parsed.errorLine);
         return;
       }
+      const walkingSteps = expandWalkingSteps(parsed.steps);
       curPose = startPose;
       curCollected = [];
       curPen = true;
       curIdx = 0;
-      activeSteps = parsed.steps;
+      activeSteps = walkingSteps;
 
       setRobotPose(startPose);
       setPathSegments([]);
       setCollectedCheckpoints([]);
       setPenDown(true);
-      setSteps(parsed.steps);
+      setWalkPhase(0);
+      setSteps(walkingSteps);
       setCommandCount(parsed.commandCount);
       setErrorMessage(null);
       setErrorLine(null);
@@ -454,6 +504,9 @@ export default function App() {
     );
 
     setRobotPose(outcome.nextPose);
+    if (currentStep.type === 'move') {
+      setWalkPhase((p) => p + 1);
+    }
     if (outcome.clearPath) {
       setPathSegments([]);
     } else if (outcome.newSegment) {
@@ -565,6 +618,7 @@ export default function App() {
               onSelectLevel={handleSelectLevel}
               onLoadSandboxPreset={handleLoadSandboxPreset}
               robotPose={robotPose}
+              walkPhase={walkPhase}
               pathSegments={pathSegments}
               collectedCheckpoints={collectedCheckpoints}
               status={status}

@@ -20,6 +20,7 @@ interface GameBoardProps {
   onSelectLevel: (levelId: number) => void;
   onLoadSandboxPreset: (code: string) => void;
   robotPose: RobotPose;
+  walkPhase: number;
   pathSegments: PathSegment[];
   collectedCheckpoints: Point[];
   status: ExecutionStatus;
@@ -72,6 +73,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   onSelectLevel,
   onLoadSandboxPreset,
   robotPose,
+  walkPhase,
   pathSegments,
   collectedCheckpoints,
   status,
@@ -93,7 +95,20 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const cellSize = isSandbox ? 24 : 44;
   const padding = isSandbox ? 38 : 42;
   const svgSize = padding * 2 + gridMax * cellSize;
-  const robotScale = isSandbox ? 0.66 : 1;
+  const robotScale = isSandbox ? 0.62 : 0.92;
+
+  const isActivelyWalking =
+    (status === 'running' || status === 'paused') && walkPhase > 0;
+  const strideSign = !isActivelyWalking
+    ? 0
+    : walkPhase % 2 === 1
+      ? 1
+      : -1;
+  const leftFootY = -5 * strideSign;
+  const rightFootY = 5 * strideSign;
+  const leftArmY = 3 * strideSign;
+  const rightArmY = -3 * strideSign;
+  const torsoTilt = 3.5 * strideSign;
 
   const toSvgX = (x: number) => padding + x * cellSize;
   const toSvgY = (y: number) => padding + (gridMax - y) * cellSize;
@@ -108,7 +123,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const viewedChapterStyle = CHAPTER_STYLES[activeChapter.accent];
 
   const transitionMs =
-    speed === 'slow' ? 520 : speed === 'normal' ? 280 : 120;
+    speed === 'slow' ? 320 : speed === 'normal' ? 175 : 75;
 
   const robotSvgX = toSvgX(robotPose.x);
   const robotSvgY = toSvgY(robotPose.y);
@@ -573,49 +588,176 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               );
             })}
 
-            {/* Autonomous AI Triangle Robot */}
+            {/* Little Stepping/Walking AI Robot */}
             <g
               style={{
                 transform: `translate(${robotSvgX}px, ${robotSvgY}px) rotate(${robotPose.angle}deg) scale(${robotScale})`,
                 transition: `transform ${transitionMs}ms cubic-bezier(0.16, 1, 0.3, 1)`,
               }}
             >
-              {/* Laser Direction Ray */}
+              {/* Forward Laser Direction Ray */}
               <line
                 x1={0}
-                y1={-17}
+                y1={-16}
                 x2={0}
-                y2={-34}
+                y2={-33}
                 stroke="#38BDF8"
-                strokeWidth={1.75}
+                strokeWidth={1.6}
                 strokeDasharray="3 3"
-                opacity={0.75}
+                opacity={0.7}
               />
-              {/* Thruster Glow */}
-              <polygon
-                points="-6,13 6,13 0,19"
-                fill="#38BDF8"
-                opacity={status === 'running' ? 0.95 : 0.45}
-              />
-              {/* Robot Body */}
-              <polygon
-                points="0,-18 14,13 -14,13"
-                fill="url(#robot-chassis)"
-                stroke={status === 'error' ? '#FB7185' : '#FFFFFF'}
-                strokeWidth={2}
-                strokeLinejoin="round"
-              />
-              {/* AI Sensor Core */}
-              <polygon
-                points="0,-10 5,4 -5,4"
-                fill={
-                  status === 'won'
-                    ? '#10B981'
-                    : status === 'error'
-                      ? '#E11D48'
-                      : '#0F172A'
-                }
-              />
+
+              {/* Articulated Walking Sub-Assembly */}
+              <g
+                style={{
+                  transform: `rotate(${torsoTilt}deg)`,
+                  transition: `transform ${Math.round(transitionMs * 0.8)}ms ease-out`,
+                }}
+              >
+                {/* Left Foot / Boot */}
+                <g
+                  style={{
+                    transform: `translateY(${leftFootY}px)`,
+                    transition: `transform ${Math.round(transitionMs * 0.8)}ms ease-out`,
+                  }}
+                >
+                  <rect
+                    x={-9}
+                    y={-5}
+                    width={6.5}
+                    height={12}
+                    rx={3}
+                    fill="#1E293B"
+                    stroke="#38BDF8"
+                    strokeWidth={1.3}
+                  />
+                  <rect
+                    x={-8}
+                    y={-4.5}
+                    width={4.5}
+                    height={3}
+                    rx={1.5}
+                    fill="#38BDF8"
+                  />
+                </g>
+
+                {/* Right Foot / Boot */}
+                <g
+                  style={{
+                    transform: `translateY(${rightFootY}px)`,
+                    transition: `transform ${Math.round(transitionMs * 0.8)}ms ease-out`,
+                  }}
+                >
+                  <rect
+                    x={2.5}
+                    y={-5}
+                    width={6.5}
+                    height={12}
+                    rx={3}
+                    fill="#1E293B"
+                    stroke="#38BDF8"
+                    strokeWidth={1.3}
+                  />
+                  <rect
+                    x={3.5}
+                    y={-4.5}
+                    width={4.5}
+                    height={3}
+                    rx={1.5}
+                    fill="#38BDF8"
+                  />
+                </g>
+
+                {/* Left Arm */}
+                <rect
+                  x={-14.5}
+                  y={-5}
+                  width={4.5}
+                  height={10.5}
+                  rx={2.2}
+                  fill="#94A3B8"
+                  stroke="#0F172A"
+                  strokeWidth={1}
+                  style={{
+                    transform: `translateY(${leftArmY}px)`,
+                    transition: `transform ${Math.round(transitionMs * 0.8)}ms ease-out`,
+                  }}
+                />
+
+                {/* Right Arm */}
+                <rect
+                  x={10}
+                  y={-5}
+                  width={4.5}
+                  height={10.5}
+                  rx={2.2}
+                  fill="#94A3B8"
+                  stroke="#0F172A"
+                  strokeWidth={1}
+                  style={{
+                    transform: `translateY(${rightArmY}px)`,
+                    transition: `transform ${Math.round(transitionMs * 0.8)}ms ease-out`,
+                  }}
+                />
+
+                {/* Robot Torso / Shoulders */}
+                <rect
+                  x={-10.5}
+                  y={-7.5}
+                  width={21}
+                  height={15}
+                  rx={5.5}
+                  fill="url(#robot-chassis)"
+                  stroke="#FFFFFF"
+                  strokeWidth={1.5}
+                />
+
+                {/* Robot Head & Forward Visor */}
+                <rect
+                  x={-8}
+                  y={-14}
+                  width={16}
+                  height={12}
+                  rx={5}
+                  fill="#0F172A"
+                  stroke="#E0F2FE"
+                  strokeWidth={1.5}
+                />
+                {/* Forward Glowing Visor */}
+                <rect
+                  x={-6}
+                  y={-12.5}
+                  width={12}
+                  height={5.5}
+                  rx={2.5}
+                  fill={
+                    status === 'won'
+                      ? '#34D399'
+                      : status === 'error'
+                        ? '#FB7185'
+                        : '#38BDF8'
+                  }
+                />
+                {/* Twin Eyes */}
+                <circle cx={-2.5} cy={-9.8} r={1.2} fill="#0F172A" />
+                <circle cx={2.5} cy={-9.8} r={1.2} fill="#0F172A" />
+                {/* Side Antennae */}
+                <circle cx={-9.5} cy={-8} r={1.8} fill="#38BDF8" />
+                <circle cx={9.5} cy={-8} r={1.8} fill="#38BDF8" />
+                {/* Backpack Core */}
+                <circle
+                  cx={0}
+                  cy={3}
+                  r={2.8}
+                  fill={
+                    status === 'won'
+                      ? '#34D399'
+                      : status === 'error'
+                        ? '#FB7185'
+                        : '#0F172A'
+                  }
+                />
+              </g>
             </g>
           </svg>
         </div>
@@ -623,7 +765,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         {/* Compact Legend Below Grid */}
         <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs text-slate-400">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-3 inline-block border border-white bg-sky-400 rotate-45" />
+            <span className="w-3.5 h-3.5 inline-block rounded bg-sky-400 border border-white" />
             <span>Robot</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
