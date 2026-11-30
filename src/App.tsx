@@ -510,7 +510,7 @@ export default function App() {
     LEVELS.findIndex((l) => l.id === currentLevel.id) < LEVELS.length - 1;
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-sky-50/40 to-indigo-50/50 text-slate-900">
       <TopBar
         mode={mode}
         onModeChange={handleModeChange}

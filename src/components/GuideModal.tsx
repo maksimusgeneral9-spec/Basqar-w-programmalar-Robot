@@ -12,30 +12,35 @@ const COMMANDS_REFERENCE = [
     full: 'FORWARD n',
     desc: 'Robotdı házirgi baǵıtı boyınsha n qádem aldınǵa jıljıtadı.',
     example: 'FD 5',
+    color: 'text-sky-700 bg-sky-50 border-sky-200',
   },
   {
     short: 'BK n',
     full: 'BACKWARD n',
     desc: 'Robotdı burılmastan n qádem artqa jıljıtadı.',
     example: 'BK 3',
+    color: 'text-orange-700 bg-orange-50 border-orange-200',
   },
   {
     short: 'RT deg',
     full: 'RIGHT deg',
     desc: 'Robotdı saat tili baǵıtında (ońǵa) deg gradusqa buradı.',
     example: 'RT 90',
+    color: 'text-emerald-700 bg-emerald-50 border-emerald-200',
   },
   {
     short: 'LT deg',
     full: 'LEFT deg',
     desc: 'Robotdı saat tiline qarama-qarsı (solǵa) deg gradusqa buradı.',
     example: 'LT 90',
+    color: 'text-indigo-700 bg-indigo-50 border-indigo-200',
   },
   {
     short: 'REPEAT k [ ... ]',
     full: 'Tákirarlaw siklı',
     desc: 'Qawsırma ishindegi buyrıqlardı k márte tákirarlap orınlaydı.',
     example: 'REPEAT 4 [FD 3 RT 90]',
+    color: 'text-amber-700 bg-amber-50 border-amber-200',
   },
 ];
 
@@ -46,13 +51,13 @@ export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="guide-modal-title"
     >
-      <div className="bg-white border border-slate-200 rounded-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-xl">
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
+      <div className="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+        <div className="px-6 py-4 bg-gradient-to-r from-sky-50 via-indigo-50 to-violet-50 border-b border-slate-200 flex items-center justify-between gap-4">
           <div>
             <h2
               id="guide-modal-title"
@@ -60,15 +65,15 @@ export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
             >
               Basqarıw buyrıqları qollanbası
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              9-klass informatika · Qısqartırılǵan robot buyrıqları
+            <p className="text-xs text-slate-600 mt-0.5">
+              9-klass informatika · 50 tapsırmalı oqıw platforması
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Qollanbanı jabıw"
-            className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-white/80 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -76,8 +81,8 @@ export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
 
         <div className="p-6 overflow-y-auto space-y-6">
           {/* Textbook Figure Reference */}
-          <div className="grid grid-cols-1 sm:grid-cols-5 gap-5 items-center bg-slate-50 border border-slate-200 rounded-xl p-4">
-            <div className="sm:col-span-2 bg-white border border-slate-200 rounded-lg p-2 flex items-center justify-center">
+          <div className="grid grid-cols-1 sm:grid-cols-5 gap-5 items-center bg-gradient-to-br from-sky-50/70 to-indigo-50/60 border border-indigo-100 rounded-xl p-4">
+            <div className="sm:col-span-2 bg-white border border-slate-200 rounded-xl p-2 flex items-center justify-center shadow-xs">
               {!imgFailed ? (
                 <img
                   src="/assets/aistudio/image_dd3e6045.png"
@@ -100,11 +105,14 @@ export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
               <p className="text-xs leading-relaxed text-slate-600">
                 Sabaqlıqta kórsetilgenindey, robot koordinata torı boylap
                 háreketlenedi. Tolıq buyrıq ornına onıń qısqartırılǵan túrin
-                jazıw qolaylı: máselen, <strong className="font-mono text-slate-900">FORWARD 5</strong> ornına{' '}
-                <strong className="font-mono text-slate-900">FD 5</strong> jazıladı.
+                jazıw qolaylı: máselen,{' '}
+                <strong className="font-mono text-sky-700">FORWARD 5</strong>{' '}
+                ornına <strong className="font-mono text-sky-700">FD 5</strong>{' '}
+                jazıladı.
               </p>
               <p className="text-xs leading-relaxed text-slate-600">
-                Buyrıqlar joqarıdan tómenge qatar boyınsha izbe-iz orınlanadı.
+                5 bólimnen ibarat 50 tapsırma ápiwayı qádemlerden baslap quramalı
+                labirintler hám <strong className="font-mono text-amber-700">REPEAT</strong> sikllarına shekem úyretedi.
               </p>
             </div>
           </div>
@@ -123,8 +131,12 @@ export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
               <tbody className="divide-y divide-slate-200 text-xs">
                 {COMMANDS_REFERENCE.map((item) => (
                   <tr key={item.short} className="hover:bg-slate-50/70">
-                    <td className="py-3 px-4 font-mono font-bold text-sky-700 whitespace-nowrap">
-                      {item.short}
+                    <td className="py-3 px-4 whitespace-nowrap">
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded-md border font-mono font-bold ${item.color}`}
+                      >
+                        {item.short}
+                      </span>
                     </td>
                     <td className="py-3 px-4 font-mono text-slate-600 whitespace-nowrap">
                       {item.full}
@@ -146,7 +158,7 @@ export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+            className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 text-white text-xs font-semibold rounded-lg transition-all cursor-pointer"
           >
             Túsinikli, oyınǵa qaytıw
           </button>

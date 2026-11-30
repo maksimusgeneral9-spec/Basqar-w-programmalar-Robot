@@ -9,8 +9,16 @@ export interface RobotPose {
   angle: number; // 0 = Arqa (North/+Y), 90 = Shıǵıs (East/+X), 180 = Qubla (South/-Y), 270 = Batıs (West/-X)
 }
 
+export interface ChapterInfo {
+  id: number;
+  title: string;
+  range: [number, number];
+  accent: 'sky' | 'emerald' | 'indigo' | 'amber' | 'rose';
+}
+
 export interface LevelConfig {
   id: number;
+  chapterId: number;
   title: string;
   subtitle: string;
   objective: string;
