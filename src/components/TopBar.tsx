@@ -18,7 +18,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-8">
         {/* Zone 1: Single-element Brand wordmark */}
         <span className="font-display text-lg font-extrabold tracking-tight bg-gradient-to-r from-cyan-300 via-sky-400 to-indigo-400 bg-clip-text text-transparent whitespace-nowrap shrink-0">
-          Basqarıw programmaları
+          ROBOT HÁREKETI
         </span>
 
         {/* Zone 2: Clean single-line text navigation links */}

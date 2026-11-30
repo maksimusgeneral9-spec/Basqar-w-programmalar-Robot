@@ -473,6 +473,10 @@ export const CommandPanel: React.FC<CommandPanelProps> = ({
             ))}
           </div>
         </div>
+
+        <p className="pt-2.5 border-t border-slate-800/80 text-xs font-medium leading-relaxed text-sky-400">
+          Qanlikól rayonı 25-sanlı mekteptıń informatika hám informaciyalıq texnologiyalar páni oqıtıwshısı Valiev Raxat Polatbaevich
+        </p>
       </div>
     </section>
   );
